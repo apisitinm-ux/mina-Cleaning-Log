@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>บันทึกทำความสะอาด | FM-SAN-001</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --g1:#0d4f29;--g2:#1a7a42;--g3:#2ea05a;
+    --g-pale:#eaf6ef;--g-mid:#b8dfc8;
+    --amber:#d97706;--amber-pale:#fef3c7;
+    --red:#dc2626;
+    --text:#1a2e1f;--text-mid:#4a6358;--text-light:#8aab97;
+    --border:#c8e0d2;--bg:#f2f7f4;--card:#ffffff;
+    --shadow:0 2px 12px rgba(13,79,41,0.10);
+    --radius:14px;--radius-sm:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;min-height:100vh;padding-bottom:100px}
+
+  /* HEADER */
+  .app-header{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 100%);color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(13,79,41,0.25)}
+  .header-row{display:flex;align-items:center;gap:12px}
+  .header-icon{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .header-text h1{font-size:16px;font-weight:800;line-height:1.2}
+  .header-text p{font-size:12px;opacity:0.75;margin-top:2px}
+  .doc-badge{margin-left:auto;background:rgba(255,255,255,0.2);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0}
+
+  /* STEPS */
+  .steps-bar{background:white;padding:10px 16px;display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);scrollbar-width:none}
+  .steps-bar::-webkit-scrollbar{display:none}
+  .step-pill{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;border:1.5px solid var(--border);color:var(--text-light);background:white;transition:all 0.2s;flex-shrink:0}
+  .step-pill.active{background:var(--g-pale);border-color:var(--g2);color:var(--g1)}
+  .step-pill.done{background:var(--g2);border-color:var(--g2);color:white}
+  .step-num{width:18px;height:18px;border-radius:50%;background:var(--border);color:var(--text-light);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .step-pill.active .step-num{background:var(--g2);color:white}
+  .step-pill.done .step-num{background:rgba(255,255,255,0.3);color:white}
+
+  /* PAGES */
+  .page{display:none;padding:14px 14px 0;animation:fadeUp 0.25s ease}
+  .page.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  /* CARD */
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+  .card-head{background:linear-gradient(90deg,var(--g1),var(--g2));color:white;padding:10px 14px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .card-body{padding:14px}
+
+  /* FORM */
+  .field-group{margin-bottom:14px}
+  .field-group:last-child{margin-bottom:0}
+  label{display:block;font-size:12.5px;font-weight:700;color:var(--text-mid);margin-bottom:5px;letter-spacing:0.2px}
+  label .req{color:var(--red);margin-left:2px}
+  input[type=text],input[type=date],input[type=time],select,textarea{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;font-family:'Sarabun',sans-serif;font-size:15px;color:var(--text);background:white;-webkit-appearance:none;appearance:none;transition:border-color 0.15s,box-shadow 0.15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g2);box-shadow:0 0 0 3px rgba(46,160,90,0.15)}
+  textarea{resize:vertical;min-height:70px;line-height:1.6}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  /* SHIFT */
+  .shift-row{display:flex;gap:8px}
+  .shift-btn{flex:1;padding:11px 6px;border-radius:var(--radius-sm);border:2px solid var(--border);background:white;font-family:'Sarabun',sans-serif;font-size:14px;font-weight:600;color:var(--text-mid);cursor:pointer;transition:all 0.15s;text-align:center}
+  .shift-btn.selected{background:var(--g-pale);border-color:var(--g2);color:var(--g1)}
+  .shift-icon{font-size:20px;display:block;margin-bottom:2px}
+
+  /* ZONE GROUP LABEL */
+  .zone-group-label{font-size:11.5px;font-weight:800;letter-spacing:0.8px;text-transform:uppercase;padding:8px 2px 4px;color:var(--text-mid);display:flex;align-items:center;gap:8px}
+  .zone-group-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  /* ZONE ITEM */
+  .zone-item{border:1.5px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;overflow:hidden;transition:border-color 0.15s;background:white}
+  .zone-item.all-done{border-color:var(--g3)}
+  .zone-header{padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+  .zone-badge{padding:3px 8px;border-radius:10px;font-size:10.5px;font-weight:700;flex-shrink:0}
+  .badge-aseptic{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+  .badge-controlled{background:#fef9c3;color:#854d0e;border:1px solid #fde68a}
+  .badge-general{background:#dcfce7;color:#166534;border:1px solid #86efac}
+  .badge-support{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+  .zone-title{flex:1;font-size:14px;font-weight:700;color:var(--text)}
+  .zone-sub{font-size:11.5px;color:var(--text-light);margin-top:2px}
+  .zone-progress{font-size:11px;color:var(--text-light);flex-shrink:0;display:flex;align-items:center;gap:4px}
+  .zone-progress .done-dot{width:8px;height:8px;border-radius:50%;background:var(--g3);display:none}
+  .zone-progress.full .done-dot{display:block}
+  .zone-progress.full{color:var(--g2);font-weight:700}
+  .zone-body{padding:10px 12px 12px;background:var(--g-pale);border-top:1px solid var(--border);display:none}
+  .zone-body.open{display:block}
+
+  /* TASKS */
+  .task-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+  .task-btn{padding:9px 8px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:white;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;color:var(--text-mid);cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:6px;text-align:left;line-height:1.3}
+  .task-btn .icon{font-size:18px;flex-shrink:0}
+  .task-btn.checked{background:var(--g1);border-color:var(--g1);color:white}
+  .task-btn.na{background:#f1f5f9;border-color:#cbd5e1;color:#94a3b8;text-decoration:line-through}
+  .task-hint{font-size:10.5px;color:var(--text-light);margin-bottom:8px}
+  .time-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .time-row label{margin-bottom:0;font-size:12px;white-space:nowrap;flex-shrink:0}
+  .time-row input{flex:1;padding:8px 10px;font-size:14px}
+
+  /* SIG */
+  .sig-wrap{border:2px dashed var(--border);border-radius:var(--radius-sm);background:#fafcfb;position:relative;overflow:hidden}
+  .sig-wrap canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+  .sig-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-light);font-size:13px;pointer-events:none;gap:4px}
+  .sig-placeholder .icon{font-size:28px}
+  .sig-actions{display:flex;gap:8px;margin-top:6px}
+  .btn-clear{padding:7px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:white;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;color:var(--text-mid);cursor:pointer}
+
+  /* BOTTOM NAV */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--border);padding:10px 14px 14px;display:flex;gap:10px;box-shadow:0 -4px 20px rgba(0,0,0,0.08);z-index:100}
+  .btn-prev{flex:1;padding:13px;border-radius:var(--radius-sm);border:2px solid var(--border);background:white;font-family:'Sarabun',sans-serif;font-size:15px;font-weight:700;color:var(--text-mid);cursor:pointer}
+  .btn-next{flex:2;padding:13px;border-radius:var(--radius-sm);border:none;background:linear-gradient(135deg,var(--g2),var(--g1));color:white;font-family:'Sarabun',sans-serif;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(26,122,66,0.35)}
+  .btn-next:active{transform:scale(0.97)}
+  .btn-submit{flex:3;padding:13px;border-radius:var(--radius-sm);border:none;background:linear-gradient(135deg,#d97706,#b45309);color:white;font-family:'Sarabun',sans-serif;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(217,119,6,0.35);display:flex;align-items:center;justify-content:center;gap:6px}
+
+  /* SUCCESS */
+  .success-screen{display:none;text-align:center;padding:40px 20px;animation:fadeUp 0.4s ease}
+  .success-screen.show{display:block}
+  .success-icon{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--g3),var(--g1));margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 8px 24px rgba(26,122,66,0.3)}
+  .success-screen h2{font-size:22px;font-weight:800;color:var(--g1);margin-bottom:8px}
+  .ref-box{background:var(--g-pale);border:1px solid var(--g-mid);border-radius:var(--radius-sm);padding:12px 16px;margin:16px 0;font-size:13px}
+  .ref-box strong{display:block;font-size:11px;color:var(--text-light);margin-bottom:4px}
+  .ref-code{font-size:18px;font-weight:800;color:var(--g1);letter-spacing:1px}
+  .btn-new{display:inline-block;margin-top:12px;padding:13px 28px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--g2),var(--g1));color:white;font-family:'Sarabun',sans-serif;font-size:15px;font-weight:800;border:none;cursor:pointer;box-shadow:0 4px 14px rgba(26,122,66,0.3)}
+
+  /* PROGRESS */
+  .progress-bar{height:3px;background:var(--border);margin-top:6px;border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--g3),var(--g2));border-radius:2px;transition:width 0.3s ease}
+
+  /* MISC */
+  .section-hint{font-size:12px;color:var(--text-light);margin-bottom:10px;line-height:1.6}
+  .tag-setup{background:var(--amber-pale);border:1px solid #fcd34d;border-radius:6px;padding:8px 12px;font-size:12.5px;color:#92400e;display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer}
+  .chevron{transition:transform 0.2s;font-style:normal}
+  .chevron.open{transform:rotate(180deg)}
+  .spinner{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:spin 0.8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* SETUP */
+  .setup-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;padding:16px;overflow-y:auto}
+  .setup-overlay.show{display:flex;align-items:flex-start;justify-content:center}
+  .setup-box{background:white;border-radius:var(--radius);max-width:500px;width:100%;overflow:hidden;margin:auto}
+  .setup-head{background:linear-gradient(135deg,var(--g1),var(--g2));color:white;padding:16px;display:flex;align-items:center;justify-content:space-between}
+  .setup-head h3{font-size:16px;font-weight:800}
+  .setup-close{background:rgba(255,255,255,0.2);border:none;color:white;border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'Sarabun',sans-serif}
+  .setup-body{padding:16px}
+  .setup-step{display:flex;gap:12px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+  .setup-step:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .setup-num{width:28px;height:28px;border-radius:50%;background:var(--g2);color:white;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .setup-text h4{font-size:14px;font-weight:700;margin-bottom:4px}
+  .setup-text p{font-size:12.5px;color:var(--text-mid);line-height:1.6}
+  .code-block{background:#1e293b;color:#a3e635;border-radius:var(--radius-sm);padding:10px 12px;font-family:monospace;font-size:11px;line-height:1.7;margin-top:8px;overflow-x:auto;white-space:pre}
+  .url-input-wrap{position:relative;margin-top:10px}
+  .url-input-wrap input{padding-right:70px;font-size:13px;border-color:var(--amber)}
+  .url-save-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);background:var(--amber);border:none;color:white;padding:5px 10px;border-radius:6px;font-family:'Sarabun',sans-serif;font-size:12px;font-weight:700;cursor:pointer}
+  .warning-box{background:var(--amber-pale);border:1px solid #fcd34d;border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:#92400e;margin-top:10px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-row">
+    <div class="header-icon">🧹</div>
+    <div class="header-text">
+      <h1>บันทึกทำความสะอาด</h1>
+      <p>Amina Production — FM-SAN-001</p>
+    </div>
+    <div class="doc-badge">Rev.00</div>
+  </div>
+</div>
+
+<div class="steps-bar" id="stepsBar">
+  <div class="step-pill active" onclick="goPage(0)" id="pill0"><span class="step-num">1</span>ข้อมูลทั่วไป</div>
+  <div class="step-pill" onclick="goPage(1)" id="pill1"><span class="step-num">2</span>พื้นที่</div>
+  <div class="step-pill" onclick="goPage(2)" id="pill2"><span class="step-num">3</span>ปัญหา/PPE</div>
+  <div class="step-pill" onclick="goPage(3)" id="pill3"><span class="step-num">4</span>ลายเซ็น</div>
+</div>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page0">
+  <div class="tag-setup" onclick="document.getElementById('setupOverlay').classList.add('show')">
+    ⚙️ <span>ตั้งค่าเชื่อม Google Sheets</span>
+    <span style="margin-left:auto;font-size:11px">แตะเพื่อดูวิธี →</span>
+  </div>
+  <div class="card">
+    <div class="card-head">📋 ข้อมูลทั่วไป</div>
+    <div class="card-body">
+      <div class="row2">
+        <div class="field-group">
+          <label>วันที่<span class="req">*</span></label>
+          <input type="date" id="fDate">
+        </div>
+        <div class="field-group">
+          <label>กะ<span class="req">*</span></label>
+          <div class="shift-row">
+            <button class="shift-btn" onclick="selectShift('เช้า 06-14',this)"><span class="shift-icon">🌅</span>เช้า</button>
+            <button class="shift-btn" onclick="selectShift('บ่าย 14-22',this)"><span class="shift-icon">🌆</span>บ่าย</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>ชื่อผู้ทำความสะอาด<span class="req">*</span></label>
+        <input type="text" id="fCleaner" placeholder="ชื่อ-นามสกุล">
+      </div>
+      <div class="row2">
+        <div class="field-group">
+          <label>รหัสพนักงาน<span class="req">*</span></label>
+          <input type="text" id="fEmpId" placeholder="เช่น HK-001">
+        </div>
+        <div class="field-group">
+          <label>บริษัทรับเหมา</label>
+          <input type="text" id="fContractor" placeholder="ชื่อบริษัท">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page1">
+  <p class="section-hint">แตะที่พื้นที่เพื่อขยาย → ติ๊กงานที่ทำ<br>กด 1 ครั้ง = ✅ ทำแล้ว | กด 2 ครั้ง = N/A</p>
+  <div id="zoneList"></div>
+  <div class="card">
+    <div class="card-body">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-mid);margin-bottom:6px">
+        <span>📊 ความคืบหน้า</span>
+        <span id="progressText">0 / 11 พื้นที่</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page2">
+  <div class="card">
+    <div class="card-head">⚠️ ปัญหา / ข้อสังเกต</div>
+    <div class="card-body">
+      <p class="section-hint">หากไม่มีปัญหา ให้พิมพ์ "ปกติ"</p>
+      <textarea id="fIssue" rows="4" placeholder="เช่น พบคราบสกปรกผิดปกติ, อุปกรณ์ชำรุด, ไม่สามารถเข้าพื้นที่ได้..."></textarea>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">🦺 ยืนยัน PPE ก่อนทำความสะอาด</div>
+    <div class="card-body">
+      <p class="section-hint">แตะเพื่อยืนยันว่าสวมครบ</p>
+      <div class="task-grid">
+        <button class="task-btn" onclick="this.classList.toggle('checked')"><span class="icon">🧤</span>ถุงมือยาง</button>
+        <button class="task-btn" onclick="this.classList.toggle('checked')"><span class="icon">👢</span>รองเท้าบูท</button>
+        <button class="task-btn" onclick="this.classList.toggle('checked')"><span class="icon">😷</span>หน้ากาก</button>
+        <button class="task-btn" onclick="this.classList.toggle('checked')"><span class="icon">🥽</span>แว่นตา</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page3">
+  <div class="card" id="sigCard1">
+    <div class="card-head">✍️ ลายเซ็นผู้ทำความสะอาด</div>
+    <div class="card-body">
+      <p class="section-hint">วาดลายเซ็นด้วยนิ้วในกรอบด้านล่าง</p>
+      <div class="sig-wrap" id="sigWrap1">
+        <canvas id="sigCanvas1" height="140"></canvas>
+        <div class="sig-placeholder" id="sigPlaceholder1"><span class="icon">✍️</span><span>วาดลายเซ็นที่นี่</span></div>
+      </div>
+      <div class="sig-actions"><button class="btn-clear" onclick="clearSig(1)">🗑 ลบ</button></div>
+    </div>
+  </div>
+  <div class="card" id="sigCard2">
+    <div class="card-head">✍️ ลายเซ็นหัวหน้างาน (ถ้ามี)</div>
+    <div class="card-body">
+      <div class="sig-wrap" id="sigWrap2">
+        <canvas id="sigCanvas2" height="140"></canvas>
+        <div class="sig-placeholder" id="sigPlaceholder2"><span class="icon">✍️</span><span>วาดลายเซ็นที่นี่</span></div>
+      </div>
+      <div class="sig-actions"><button class="btn-clear" onclick="clearSig(2)">🗑 ลบ</button></div>
+    </div>
+  </div>
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">✅</div>
+    <h2>บันทึกสำเร็จ!</h2>
+    <p>ข้อมูลถูกส่งไปยัง Google Sheets แล้ว</p>
+    <div class="ref-box">
+      <strong>รหัสอ้างอิง</strong>
+      <div class="ref-code" id="refCode">–</div>
+    </div>
+    <p style="font-size:13px;color:var(--text-mid)">ใช้รหัสนี้สืบค้นย้อนหลังได้ทุกเมื่อ</p>
+    <button class="btn-new" onclick="location.reload()">+ กรอกรอบใหม่</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="btn-prev" id="btnPrev" onclick="prevPage()" style="display:none">← กลับ</button>
+  <button class="btn-next" id="btnNext" onclick="nextPage()">ถัดไป →</button>
+</div>
+
+<!-- SETUP OVERLAY -->
+<div class="setup-overlay" id="setupOverlay">
+  <div class="setup-box">
+    <div class="setup-head">
+      <h3>⚙️ วิธีเชื่อม Google Sheets</h3>
+      <button class="setup-close" onclick="document.getElementById('setupOverlay').classList.remove('show')">✕</button>
+    </div>
+    <div class="setup-body">
+      <div class="setup-step">
+        <div class="setup-num">1</div>
+        <div class="setup-text">
+          <h4>สร้าง Google Sheet</h4>
+          <p>สร้าง Spreadsheet ใหม่ → ตั้งชื่อ tab ว่า <strong>CleaningLog</strong><br>
+          แถวแรก Header:<br>
+          <em>Timestamp, RefCode, Date, Shift, Cleaner, EmpID, Contractor, Zones, Issues, Sig1, Sig2</em></p>
+        </div>
+      </div>
+      <div class="setup-step">
+        <div class="setup-num">2</div>
+        <div class="setup-text">
+          <h4>Extensions → Apps Script</h4>
+          <div class="code-block">function doPost(e) {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName('CleaningLog');
+  const d = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date(), d.refCode, d.date,
+    d.shift, d.cleaner, d.empId,
+    d.contractor, d.zones, d.issues,
+    d.sig1 ? 'มีลายเซ็น' : '-',
+    d.sig2 ? 'มีลายเซ็น' : '-'
+  ]);
+  return ContentService
+    .createTextOutput('{"status":"ok"}')
+    .setMimeType(ContentService.MimeType.JSON);
+}</div>
+        </div>
+      </div>
+      <div class="setup-step">
+        <div class="setup-num">3</div>
+        <div class="setup-text">
+          <h4>Deploy → New deployment</h4>
+          <p>Type: <strong>Web app</strong> | Execute as: <strong>Me</strong><br>
+          Who has access: <strong>Anyone</strong> → Deploy → Copy URL</p>
+        </div>
+      </div>
+      <div class="setup-step">
+        <div class="setup-num">4</div>
+        <div class="setup-text">
+          <h4>วาง URL ด้านล่าง</h4>
+          <div class="url-input-wrap">
+            <input type="text" id="sheetUrl" placeholder="https://script.google.com/macros/s/...">
+            <button class="url-save-btn" onclick="saveSheetUrl()">บันทึก</button>
+          </div>
+          <div class="warning-box">💡 URL บันทึกในเครื่องนี้เท่านั้น (localStorage)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ZONE_GROUPS = [
+  {
+    label: '🔴 Aseptic Zone',
+    zones: [
+      { id:'z1', name:'Aseptic Working Zone', sub:'BSC, พื้น, พื้นผิวสัมผัส, อุปกรณ์ภายใน', cls:'aseptic' },
+    ]
+  },
+  {
+    label: '🟡 Controlled Zone',
+    zones: [
+      { id:'z2', name:'กระบวนการหมัก', sub:'ถังหมัก, ท่อ, พื้น, ผนัง', cls:'controlled' },
+      { id:'z3', name:'เครื่องผสม', sub:'เครื่อง, พื้นโดยรอบ', cls:'controlled' },
+      { id:'z4', name:'พื้นที่บรรจุผลิตภัณฑ์', sub:'สายการบรรจุ, โต๊ะ, พื้น', cls:'controlled' },
+      { id:'z5', name:'ห้องเก็บอุปกรณ์และวิเคราะห์เชื้อ 2', sub:'ชั้นวาง, อุปกรณ์, พื้น', cls:'controlled' },
+      { id:'z6', name:'Autoclave 2', sub:'เครื่อง, พื้นโดยรอบ', cls:'controlled' },
+      { id:'z7', name:'ตู้เย็น', sub:'ภายนอกตู้, พื้นโดยรอบ', cls:'controlled' },
+    ]
+  },
+  {
+    label: '🟢 General Zone',
+    zones: [
+      { id:'z8',  name:'พื้นที่เตรียมอาหารเลี้ยงเชื้อ', sub:'เคาน์เตอร์, อ่างล้าง, พื้น', cls:'general' },
+      { id:'z9',  name:'Incubator & Autoclave 1', sub:'เครื่อง, ชั้นตากเครื่องแก้ว, พื้น', cls:'general' },
+      { id:'z10', name:'อ่างล้างมือ / ล้างอุปกรณ์', sub:'อ่าง, ก๊อก, พื้นรอบ', cls:'general' },
+    ]
+  },
+  {
+    label: '🔵 Support Zone',
+    zones: [
+      { id:'z11', name:'จุดวางของพนักงาน', sub:'ตู้ล็อกเกอร์, โต๊ะ, พื้น', cls:'support' },
+    ]
+  }
+];
+
+const ALL_ZONES = ZONE_GROUPS.flatMap(g => g.zones);
+const TASKS = [
+  { key:'floor', icon:'🧺', label:'พื้น/ฉีดล้าง' },
+  { key:'wall',  icon:'🪟', label:'ผนัง/ประตู' },
+  { key:'equip', icon:'⚙️', label:'อุปกรณ์ภายนอก' },
+  { key:'bin',   icon:'🗑', label:'ถังขยะ' },
+];
+const badgeLabel = { aseptic:'Aseptic', controlled:'Controlled', general:'General', support:'Support' };
+
+let currentPage = 0, selectedShift = '', taskState = {};
+let sigCtx = {}, sigDrawing = {}, sigHasData = { 1:false, 2:false };
+const TOTAL = 4;
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
+  buildZones();
+  [1,2].forEach(n => initSig(n));
+  const saved = localStorage.getItem('sheetUrl');
+  if (saved) document.getElementById('sheetUrl').value = saved;
+});
+
+function buildZones() {
+  const list = document.getElementById('zoneList');
+  ZONE_GROUPS.forEach(group => {
+    const lbl = document.createElement('div');
+    lbl.className = 'zone-group-label';
+    lbl.textContent = group.label;
+    list.appendChild(lbl);
+    group.zones.forEach(z => {
+      const div = document.createElement('div');
+      div.className = 'zone-item';
+      div.id = 'zone_'+z.id;
+      div.innerHTML = `
+        <div class="zone-header" onclick="toggleZone('${z.id}')">
+          <span class="zone-badge badge-${z.cls}">${badgeLabel[z.cls]}</span>
+          <div style="flex:1">
+            <div class="zone-title">${z.name}</div>
+            <div class="zone-sub">${z.sub}</div>
+          </div>
+          <div class="zone-progress" id="prog_${z.id}">
+            <span id="progTxt_${z.id}">0/${TASKS.length}</span>
+            <div class="done-dot"></div>
+            <i class="chevron" id="chev_${z.id}">▾</i>
+          </div>
+        </div>
+        <div class="zone-body" id="body_${z.id}">
+          <p class="task-hint">กด 1 ครั้ง = ✅ ทำแล้ว | กด 2 ครั้ง = N/A</p>
+          <div class="task-grid">
+            ${TASKS.map(t=>`<button class="task-btn" id="btn_${z.id}_${t.key}" onclick="toggleTask('${z.id}','${t.key}',this)"><span class="icon">${t.icon}</span>${t.label}</button>`).join('')}
+          </div>
+          <div class="time-row">
+            <label>เวลา:</label>
+            <input type="time" id="start_${z.id}">
+            <span style="color:var(--text-light)">–</span>
+            <input type="time" id="end_${z.id}">
+          </div>
+        </div>`;
+      list.appendChild(div);
+    });
+  });
+}
+
+function toggleZone(id) {
+  const body = document.getElementById('body_'+id);
+  const chev = document.getElementById('chev_'+id);
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.zone-body').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('.chevron').forEach(c=>{c.classList.remove('open');c.textContent='▾'});
+  if (!isOpen) { body.classList.add('open'); chev.classList.add('open'); chev.textContent='▴'; }
+}
+
+function toggleTask(zid, tkey, btn) {
+  const k = zid+'_'+tkey, s = taskState[k]||'';
+  if (s==='') { taskState[k]='done'; btn.classList.add('checked'); btn.classList.remove('na'); }
+  else if (s==='done') { taskState[k]='na'; btn.classList.remove('checked'); btn.classList.add('na'); }
+  else { taskState[k]=''; btn.classList.remove('checked','na'); }
+  updateZoneProgress(zid); updateOverallProgress();
+}
+
+function updateZoneProgress(zid) {
+  const done = TASKS.filter(t=>taskState[zid+'_'+t.key]==='done').length;
+  document.getElementById('progTxt_'+zid).textContent = `${done}/${TASKS.length}`;
+  const prog = document.getElementById('prog_'+zid);
+  const item = document.getElementById('zone_'+zid);
+  if (done===TASKS.length) { prog.classList.add('full'); item.classList.add('all-done'); }
+  else { prog.classList.remove('full'); item.classList.remove('all-done'); }
+}
+
+function updateOverallProgress() {
+  const full = ALL_ZONES.filter(z=>TASKS.every(t=>taskState[z.id+'_'+t.key]==='done')).length;
+  document.getElementById('progressText').textContent = `${full} / ${ALL_ZONES.length} พื้นที่`;
+  document.getElementById('progressFill').style.width = `${(full/ALL_ZONES.length)*100}%`;
+}
+
+function selectShift(s, btn) {
+  selectedShift = s;
+  document.querySelectorAll('.shift-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function initSig(n) {
+  const canvas = document.getElementById('sigCanvas'+n);
+  const wrap = document.getElementById('sigWrap'+n);
+  canvas.width = wrap.offsetWidth;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle='#1a2e1f'; ctx.lineWidth=2.5; ctx.lineCap='round'; ctx.lineJoin='round';
+  sigCtx[n]=ctx; sigDrawing[n]=false;
+  function pos(e) {
+    const r=canvas.getBoundingClientRect(), s=e.touches?e.touches[0]:e;
+    return {x:(s.clientX-r.left)*(canvas.width/r.width), y:(s.clientY-r.top)*(canvas.height/r.height)};
+  }
+  canvas.addEventListener('mousedown',e=>{sigDrawing[n]=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+  canvas.addEventListener('mousemove',e=>{if(!sigDrawing[n])return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();hidePH(n);sigHasData[n]=true});
+  canvas.addEventListener('mouseup',()=>sigDrawing[n]=false);
+  canvas.addEventListener('touchstart',e=>{e.preventDefault();sigDrawing[n]=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)},{passive:false});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!sigDrawing[n])return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();hidePH(n);sigHasData[n]=true},{passive:false});
+  canvas.addEventListener('touchend',()=>sigDrawing[n]=false);
+}
+function hidePH(n){const p=document.getElementById('sigPlaceholder'+n);if(p)p.style.display='none'}
+function clearSig(n){const c=document.getElementById('sigCanvas'+n);sigCtx[n].clearRect(0,0,c.width,c.height);sigHasData[n]=false;const p=document.getElementById('sigPlaceholder'+n);if(p)p.style.display=''}
+
+function goPage(n) {
+  document.getElementById('page'+currentPage).classList.remove('active');
+  currentPage=n;
+  document.getElementById('page'+n).classList.add('active');
+  document.querySelectorAll('.step-pill').forEach((p,i)=>{
+    p.classList.remove('active','done');
+    if(i<n) p.classList.add('done');
+    else if(i===n) p.classList.add('active');
+  });
+  document.getElementById('btnPrev').style.display = n>0?'':'none';
+  const btn = document.getElementById('btnNext');
+  if (n===TOTAL-1) { btn.innerHTML='📤 ส่งข้อมูล'; btn.className='btn-submit'; btn.onclick=submitForm; }
+  else { btn.textContent='ถัดไป →'; btn.className='btn-next'; btn.onclick=nextPage; }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function nextPage(){if(validate(currentPage)&&currentPage<TOTAL-1)goPage(currentPage+1)}
+function prevPage(){if(currentPage>0)goPage(currentPage-1)}
+
+function validate(p) {
+  if (p===0) {
+    if (!document.getElementById('fDate').value){alert('กรุณาเลือกวันที่');return false}
+    if (!selectedShift){alert('กรุณาเลือกกะ');return false}
+    if (!document.getElementById('fCleaner').value.trim()){alert('กรุณากรอกชื่อ');return false}
+    if (!document.getElementById('fEmpId').value.trim()){alert('กรุณากรอกรหัสพนักงาน');return false}
+  }
+  if (p===3){if(!sigHasData[1]){alert('กรุณาวาดลายเซ็นก่อนส่ง');return false}}
+  return true;
+}
+
+async function submitForm() {
+  if (!validate(3)) return;
+  const btn = document.getElementById('btnNext');
+  btn.innerHTML='<span class="spinner"></span> กำลังส่ง...'; btn.disabled=true;
+  const refCode = 'CL-'+Date.now().toString(36).toUpperCase();
+  const zonesData = ALL_ZONES.map(z=>{
+    const tasks = TASKS.map(t=>`${t.label}:${taskState[z.id+'_'+t.key]==='done'?'✓':taskState[z.id+'_'+t.key]==='na'?'N/A':'–'}`).join(' | ');
+    const s=document.getElementById('start_'+z.id)?.value||'–';
+    const e=document.getElementById('end_'+z.id)?.value||'–';
+    return `[${z.name}] ${tasks} | ${s}–${e}`;
+  }).join('\n');
+  const payload = {
+    refCode, date:document.getElementById('fDate').value,
+    shift:selectedShift, cleaner:document.getElementById('fCleaner').value.trim(),
+    empId:document.getElementById('fEmpId').value.trim(),
+    contractor:document.getElementById('fContractor').value.trim(),
+    zones:zonesData, issues:document.getElementById('fIssue').value.trim()||'ปกติ',
+    sig1:sigHasData[1], sig2:sigHasData[2],
+  };
+  const url = localStorage.getItem('sheetUrl');
+  if (url){try{await fetch(url,{method:'POST',body:JSON.stringify(payload),mode:'no-cors'})}catch(e){}}
+  document.getElementById('bottomNav').style.display='none';
+  document.getElementById('sigCard1').style.display='none';
+  document.getElementById('sigCard2').style.display='none';
+  document.getElementById('refCode').textContent=refCode;
+  document.getElementById('successScreen').classList.add('show');
+  document.querySelector('.steps-bar').style.display='none';
+}
+
+function saveSheetUrl(){
+  const v=document.getElementById('sheetUrl').value.trim();
+  if(!v){alert('กรุณากรอก URL');return}
+  localStorage.setItem('sheetUrl',v);
+  alert('✅ บันทึก URL แล้ว!');
+  document.getElementById('setupOverlay').classList.remove('show');
+}
+</script>
+</body>
+</html>
